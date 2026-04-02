@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardiology Medication Drill</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin:0;
+  background:#eef2f5;
+}
+.header {
+  background:#1e3a5f;
+  color:white;
+  padding:15px;
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+}
+.container {
+  padding:15px;
+}
+.controls {
+  margin-bottom:15px;
+}
+button {
+  padding:10px;
+  margin:5px 5px 5px 0;
+  font-size:16px;
+  border:none;
+  border-radius:6px;
+  background:#1e3a5f;
+  color:white;
+}
+input[type="number"] {
+  width:70px;
+  padding:6px;
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+  border-radius:8px;
+  overflow:hidden;
+}
+th, td {
+  border:1px solid #ccc;
+  padding:8px;
+}
+th {
+  background:#dfe6ee;
+}
+input {
+  width:100%;
+  padding:6px;
+}
+.correct {background:#c8f7c5;}
+.incorrect {background:#f7c5c5;}
+#score {
+  margin-top:10px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🚑 Cardiology Medication Drill</div>
+
+<div class="container">
+
+<div class="controls">
+<label><input type="checkbox" id="timerToggle"> Timer</label>
+<input type="number" id="time" value="90">
+<label><input type="checkbox" id="hardMode" checked> Hard Mode</label><br>
+<button onclick="start()">Start</button>
+<button onclick="grade()">Done</button>
+<button onclick="newBoard()">New Board</button>
+<span id="timer"></span>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Generic</th><th>Classification</th><th>Indication</th><th>Contraindication</th><th>Dose</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<div id="score"></div>
+
+</div>
+
+<script>
+const data = [{"Generic": "Adenosine", "Classification": "Endogenous purine nucleoside", "Indication": "SVT", "Contraindication": "Sick sinus syndrome", "Dose": "6 mg rapid IVP then 12 mg rapid IVP"}, {"Generic": "Amiodarone", "Classification": "K+ channel blocker (Class III anti-dysrhythmic)", "Indication": "V-Tach / V-Fib", "Contraindication": "Wide QT syndrome; Bradycardias", "Dose": "Alive: 150 mg over 10 min; Dead: 300 mg"}, {"Generic": "Atropine", "Classification": "Parasympathetic blocker", "Indication": "Bradycardia", "Contraindication": "AMI; Normal BP; 2\u00b0 Type II and 3\u00b0 AVB", "Dose": "1 mg IVP q3\u20135 min (max 3 mg)"}, {"Generic": "Diltiazem", "Classification": "Ca++ channel blocker (Class IV anti-dysrhythmic)", "Indication": "SVT, AT, Af, AF", "Contraindication": "Low Ca++; Low BP", "Dose": "0.25 mg/kg IV push"}, {"Generic": "Dopamine", "Classification": "Sympathetic vasopressor", "Indication": "Bradycardia; Cardiogenic shock", "Contraindication": "Pheochromocytoma; Tachycardia >130", "Dose": "5\u201320 mcg/kg/min IV drip"}, {"Generic": "Epinephrine 1:10,000", "Classification": "Sympathetic vasopressor", "Indication": "Cardiac arrest", "Contraindication": "None", "Dose": "1 mg q3\u20135 min IV push"}, {"Generic": "Epinephrine drip", "Classification": "Sympathetic vasopressor", "Indication": "Bradycardia", "Contraindication": "None", "Dose": "2\u201310 mcg/min IV drip"}, {"Generic": "Lidocaine 2%", "Classification": "Na+ channel blocker (Class I anti-dysrhythmic)", "Indication": "Ventricular arrhythmias", "Contraindication": "Bradycardias", "Dose": "Bolus 1\u20131.5 mg/kg; Drip 1\u20134 mg/min"}, {"Generic": "Magnesium Sulfate", "Classification": "Smooth muscle relaxant / antidysrhythmic", "Indication": "Torsades de Pointes", "Contraindication": "Hypermagnesemia", "Dose": "2 g over 10 minutes"}, {"Generic": "Morphine", "Classification": "Opiate analgesic", "Indication": "Cardiac chest pain", "Contraindication": "AMS; Low BP", "Dose": "2\u20134 mg IV push (max 10 mg)"}, {"Generic": "Procainamide", "Classification": "Na+ channel blocker (Class I anti-dysrhythmic)", "Indication": "Ventricular arrhythmias", "Contraindication": "Bradycardia", "Dose": "20\u201350 mg/min (max 17 mg/kg)"}, {"Generic": "Sodium Bicarbonate", "Classification": "Alkaline agent / Base", "Indication": "Acidosis; Hyperkalemia", "Contraindication": "Normal pH", "Dose": "1 mEq/kg IV push"}, {"Generic": "Verapamil", "Classification": "Ca++ channel blocker (Class IV anti-dysrhythmic)", "Indication": "SVT, AT, Af, AF", "Contraindication": "Low Ca++; Low BP", "Dose": "2.5\u20135 mg then 5\u201310 mg IV push"}];
+let blanks=[];
+let timerInt;
+
+function start(){
+ build();
+ if(document.getElementById("timerToggle").checked) startTimer();
+}
+
+function build(){
+ const tbody=document.querySelector("tbody");
+ tbody.innerHTML="";
+ blanks=[];
+
+ data.forEach(row=>{
+   let tr=document.createElement("tr");
+   Object.keys(row).forEach(key=>{
+     let td=document.createElement("td");
+     let chance=document.getElementById("hardMode").checked ? 0.7 : 0.4;
+
+     if(Math.random()<chance && key!=="Generic"){
+       let input=document.createElement("input");
+       input.dataset.answer=row[key];
+       td.appendChild(input);
+       blanks.push(input);
+     } else {
+       td.innerText=row[key];
+     }
+     tr.appendChild(td);
+   });
+   tbody.appendChild(tr);
+ });
+}
+
+function grade(){
+ let correct=0;
+ blanks.forEach(input=>{
+   let user=input.value.toLowerCase().trim();
+   let ans=input.dataset.answer.toLowerCase();
+
+   if(ans.includes(user) && user!==""){
+     input.classList.add("correct");
+     correct++;
+   } else {
+     input.classList.add("incorrect");
+     input.value += " → "+input.dataset.answer;
+   }
+ });
+ document.getElementById("score").innerText="Score: "+correct+" / "+blanks.length;
+ clearInterval(timerInt);
+}
+
+function newBoard(){
+ clearInterval(timerInt);
+ document.getElementById("timer").innerText="";
+ build();
+}
+
+function startTimer(){
+ let t=parseInt(document.getElementById("time").value);
+ timerInt=setInterval(()=>{
+   document.getElementById("timer").innerText=" Time: "+t;
+   t--;
+   if(t<0){ clearInterval(timerInt); grade(); }
+ },1000);
+}
+
+build();
+</script>
+
+</body>
+</html>
